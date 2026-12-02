@@ -1,0 +1,14 @@
+# Render blueprint: New -> Blueprint -> select this repo. Free tier disks are ephemeral, so saved incidents may reset on redeploy.
+services:
+  - type: web
+    name: sar-planner
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-deploy.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --timeout 60 run:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: SAR_DB
+        value: /tmp/incidents.db

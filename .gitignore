@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.ruff_cache/
+data/*.db
+instance/
+.env
+*.log
+.vscode/
+.idea/
+.hypothesis/

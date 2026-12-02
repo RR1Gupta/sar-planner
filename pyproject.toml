@@ -1,0 +1,27 @@
+[project]
+name = "sar-planner"
+version = "1.3.0"
+description = "Search-area planning tool for missing aircraft: dead reckoning, Monte-Carlo uncertainty, coverage, search patterns, PDF/GeoJSON export."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+
+[tool.coverage.report]
+show_missing = true
+fail_under = 85
+
+[tool.ruff]
+line-length = 130
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F"]
+ignore = ["E701", "E702", "E731", "E741"]

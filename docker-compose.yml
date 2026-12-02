@@ -1,0 +1,7 @@
+services:
+  sar-planner:
+    build: .
+    ports: ["8000:8000"]
+    volumes: ["sar-data:/data"]
+volumes:
+  sar-data:
