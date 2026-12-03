@@ -3,5 +3,5 @@ numpy>=1.26
 scipy>=1.11
 pyproj>=3.6
 shapely>=2.0
-reportlab>=4.0
+reportlab>=5.1.2
 matplotlib>=3.8
