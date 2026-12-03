@@ -1,0 +1,44 @@
+{
+  "incident": {
+    "incident_name": "DEMO-03 synthetic strong crosswind",
+    "aircraft_id": "VT-DEMO",
+    "lat": 22.0,
+    "lon": 75.0,
+    "speed": 160,
+    "speed_unit": "kt",
+    "heading": 0,
+    "elapsed": 90,
+    "time_unit": "min",
+    "altitude": 18000,
+    "alt_unit": "ft",
+    "flight_state": "cruise",
+    "wind_speed": 60,
+    "wind_dir": 270,
+    "pos_uncertainty": 5,
+    "dist_unit": "nm",
+    "heading_sigma_deg": 5,
+    "speed_sigma_pct": 5,
+    "turn_sigma_deg": 3,
+    "notes": "Synthetic scenario for demonstration only."
+  },
+  "region": {
+    "shape": "polygon",
+    "confidence": "0.95",
+    "margin_km": "0"
+  },
+  "pattern": {
+    "type": "parallel",
+    "sweep_width_km": "3",
+    "spacing_km": "6",
+    "target": "all",
+    "bearing": "0"
+  },
+  "coverage": {
+    "desired_pct": "75",
+    "already_km2": "0"
+  },
+  "subareas": {
+    "rows": "3",
+    "cols": "3"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "incident": {
+    "incident_name": "DEMO-04 synthetic endurance cap",
+    "aircraft_id": "VT-DEMO",
+    "lat": 13.0,
+    "lon": 80.0,
+    "speed": 180,
+    "speed_unit": "kt",
+    "heading": 135,
+    "elapsed": 300,
+    "time_unit": "min",
+    "altitude": 31000,
+    "alt_unit": "ft",
+    "flight_state": "cruise",
+    "wind_speed": 15,
+    "wind_dir": 90,
+    "pos_uncertainty": 5,
+    "dist_unit": "nm",
+    "heading_sigma_deg": 5,
+    "speed_sigma_pct": 5,
+    "turn_sigma_deg": 3,
+    "notes": "Synthetic scenario for demonstration only.",
+    "endurance_hr": 2.0
+  },
+  "region": {
+    "shape": "ellipse",
+    "confidence": "0.99",
+    "margin_km": "5"
+  },
+  "pattern": {
+    "type": "sector",
+    "sweep_width_km": "2",
+    "spacing_km": "4",
+    "target": "all",
+    "triangles": "6",
+    "rotation": "30"
+  },
+  "coverage": {
+    "desired_pct": "75",
+    "already_km2": "0"
+  },
+  "subareas": {
+    "rows": "3",
+    "cols": "3"
+  }
+}

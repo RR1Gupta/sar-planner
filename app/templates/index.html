@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAR Planner - Search Area Planning Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+{% if local_vendor %}<link rel="stylesheet" href="{{ url_for('static', filename='vendor/leaflet/leaflet.css') }}">
+{% else %}<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">{% endif %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="view-overview wide">
+<div class="shell">
+  <nav class="rail" id="nav" aria-label="Sections">
+    <div class="brand"><b>SAR&nbsp;Planner</b><span>Search area planning<br>prototype for AAI</span></div>
+    <button data-view="overview" class="on">Overview Dashboard</button>
+    <button data-view="incident">New SAR Incident</button>
+    <button data-view="aircraft">Aircraft Information</button>
+    <button data-view="area">Search Area Calculator</button>
+    <button data-view="map">GIS Map</button>
+    <button data-view="patterns">Search Patterns</button>
+    <button data-view="coverage">Search Coverage</button>
+    <button data-view="subareas">Search Sub-Areas</button>
+    <button data-view="reports">Reports</button>
+    <p class="demo">Demonstration prototype. Not validated against IAMSAR Vol. II. Not for operational use.</p>
+  </nav>
+
+  <main class="workspace">
+    <div class="panelcol">
+      <div id="errors" class="errors" hidden></div>
+
+      <!-- 1 OVERVIEW -->
+      <section class="panel" data-panel="overview">
+        <h1>Overview</h1>
+        <p class="lead" id="o-empty">No calculation yet. Enter the aircraft's last known position, or <button class="link" id="btn-sample-2">load the synthetic demo incident</button>.</p>
+        <div class="tiles" id="tiles"></div>
+        <div class="charts">
+          <figure><figcaption>Area to search</figcaption><canvas id="ch-cov" height="200"></canvas></figure>
+          <figure><figcaption>Illustrative probability share by sub-area</figcaption><canvas id="ch-sub" height="200"></canvas></figure>
+        </div>
+      </section>
+
+      <!-- 2 INCIDENT -->
+      <section class="panel" data-panel="incident" hidden>
+        <h1>New SAR incident</h1>
+        <label>Incident name<input data-g="incident" name="incident_name" id="incident_name" placeholder="e.g. Arabian Sea demo"></label>
+        <label>Additional incident information<textarea data-g="incident" name="notes" rows="3"></textarea></label>
+        <div class="row">
+          <button class="btn" id="btn-save">Save incident</button>
+          <button class="btn ghost" id="btn-sample">Load synthetic demo</button>
+        </div>
+        <h2>Saved incidents</h2>
+        <ul class="saved" id="saved"></ul>
+        <p class="hint">Use synthetic data only. Do not store private or sensitive operational data in this prototype.</p>
+      </section>
+
+      <!-- 3 AIRCRAFT -->
+      <section class="panel" data-panel="aircraft" hidden>
+        <h1>Aircraft information</h1>
+        <label>Aircraft identification (optional)<input data-g="incident" name="aircraft_id"></label>
+        <div class="grid2">
+          <label>LKP latitude (deg, -90 to 90)<input data-g="incident" name="lat" id="lat" inputmode="decimal"></label>
+          <label>LKP longitude (deg, -180 to 180)<input data-g="incident" name="lon" id="lon" inputmode="decimal"></label>
+        </div>
+        <button class="btn ghost small" id="btn-pick">Pick LKP on the map</button>
+        <div class="grid2u">
+          <label>True airspeed<input data-g="incident" name="speed" inputmode="decimal"></label>
+          <label>Unit<select data-g="incident" name="speed_unit"><option value="kt">knots</option><option value="kmh">km/h</option><option value="ms">m/s</option></select></label>
+        </div>
+        <label>Heading (deg true, 0-360)<input data-g="incident" name="heading" inputmode="decimal"></label>
+        <div class="grid2u">
+          <label>Time since last contact<input data-g="incident" name="elapsed" inputmode="decimal"></label>
+          <label>Unit<select data-g="incident" name="time_unit"><option value="min">minutes</option><option value="hr">hours</option></select></label>
+        </div>
+        <div class="grid2u">
+          <label>Altitude (optional)<input data-g="incident" name="altitude" inputmode="decimal"></label>
+          <label>Unit<select data-g="incident" name="alt_unit"><option value="ft">feet</option><option value="m">metres</option></select></label>
+        </div>
+        <label>Flight state (attitude / situation)
+          <select data-g="incident" name="flight_state">
+            {% for k, v in flight_states.items() %}<option value="{{ k }}">{{ v }}</option>{% endfor %}
+          </select></label>
+        <p class="hint">Engine failure / descending uses glide range = altitude x glide ratio to cap the distance travelled.</p>
+        <div class="grid2">
+          <label>Wind speed (same unit as airspeed)<input data-g="incident" name="wind_speed" inputmode="decimal"></label>
+          <label>Wind direction FROM (deg)<input data-g="incident" name="wind_dir" inputmode="decimal"></label>
+        </div>
+        <div class="grid2u">
+          <label>LKP position uncertainty (95% radius)<input data-g="incident" name="pos_uncertainty" inputmode="decimal" placeholder="0"></label>
+          <label>Unit<select data-g="incident" name="dist_unit"><option value="nm">NM</option><option value="km">km</option></select></label>
+        </div>
+        <details><summary>Movement-uncertainty assumptions (editable)</summary>
+          <div class="grid2">
+            <label>Heading 1-sigma (deg)<input data-g="incident" name="heading_sigma_deg" placeholder="5"></label>
+            <label>Speed 1-sigma (%)<input data-g="incident" name="speed_sigma_pct" placeholder="5"></label>
+            <label>Turn per segment 1-sigma (deg)<input data-g="incident" name="turn_sigma_deg" placeholder="3"></label>
+            <label>Glide ratio (x:1)<input data-g="incident" name="glide_ratio" placeholder="10"></label>
+            <label>Fuel endurance (h, optional)<input data-g="incident" name="endurance_hr"></label>
+          </div>
+          <p class="hint">These are assumptions, not measurements. Change them to see how the area responds.</p>
+        </details>
+      </section>
+
+      <!-- 4 AREA -->
+      <section class="panel" data-panel="area" hidden>
+        <h1>Search area calculator</h1>
+        <div class="grid2">
+          <label>Region shape<select data-g="region" name="shape"><option value="ellipse">Ellipse (Gaussian)</option><option value="circle">Circle</option><option value="polygon">Polygon (convex hull)</option></select></label>
+          <label>Confidence level<select data-g="region" name="confidence"><option value="0.5">50%</option><option value="0.75">75%</option><option value="0.9">90%</option><option value="0.95" selected>95%</option><option value="0.99">99%</option></select></label>
+        </div>
+        <label>Safety margin (km)<input data-g="region" name="margin_km" placeholder="0"></label>
+        <dl class="kv" id="area-kv"></dl>
+        <h2>Which assumptions matter? (sensitivity)</h2>
+        <p class="hint" id="sens-hint"></p>
+        <figure><canvas id="ch-sens" height="190"></canvas></figure>
+        <table class="tbl" id="sens-tbl"><thead><tr><th>Assumption</th><th>x0.5</th><th>x1.5</th><th>Swing</th></tr></thead><tbody></tbody></table>
+        <h2>Calculation log</h2>
+        <ol class="log" id="calc-log"></ol>
+      </section>
+
+      <!-- 5 MAP (panel hidden in this view) -->
+      <section class="panel" data-panel="map" hidden></section>
+
+      <!-- 6 PATTERNS -->
+      <section class="panel" data-panel="patterns" hidden>
+        <h1>Search patterns</h1>
+        <div class="seg" id="pat-seg">
+          <label><input type="radio" data-g="pattern" name="type" value="parallel" checked><span>Parallel track</span></label>
+          <label><input type="radio" data-g="pattern" name="type" value="expanding"><span>Expanding square</span></label>
+          <label><input type="radio" data-g="pattern" name="type" value="sector"><span>Sector</span></label>
+        </div>
+        <p class="note" id="pat-expl"></p>
+        <div class="grid2">
+          <label>Sweep width W (km)<input data-g="pattern" name="sweep_width_km" value="1"></label>
+          <label>Track spacing S (km)<input data-g="pattern" name="spacing_km" placeholder="= W"></label>
+          <label>Leg bearing (deg true)<input data-g="pattern" name="bearing" placeholder="= heading"></label>
+          <label>Search region<select data-g="pattern" name="target" id="pat-target"><option value="all">Whole search area</option></select></label>
+        </div>
+        <details id="sector-opts"><summary>Sector options</summary>
+          <div class="grid2">
+            <label>Radius (km)<input data-g="pattern" name="sector_radius_km" placeholder="max inside"></label>
+            <label>Triangles<input data-g="pattern" name="triangles" value="4"></label>
+            <label>Rotation per triangle (deg)<input data-g="pattern" name="rotation" value="30"></label>
+          </div>
+        </details>
+        <label class="chk"><input type="checkbox" data-g="pattern" name="flip"> Start from the opposite side (parallel)</label>
+        <p class="hint">Pattern choice depends on area geometry, datum confidence, available assets and operational constraints. Sweep width must come from IAMSAR tables for your aircraft, target and conditions.</p>
+        <dl class="kv" id="pat-kv"></dl>
+      </section>
+
+      <!-- 7 COVERAGE -->
+      <section class="panel" data-panel="coverage" hidden>
+        <h1>Search coverage</h1>
+        <div class="grid2">
+          <label>Desired coverage<select data-g="coverage" name="desired_pct"><option>25</option><option>50</option><option selected>75</option><option>90</option><option>95</option></select></label>
+          <label>Already covered (km2)<input data-g="coverage" name="already_km2" placeholder="0" id="already"></label>
+        </div>
+        <button class="btn ghost small" id="btn-use-searched">Use searched sub-areas as already covered</button>
+        <dl class="kv" id="cov-kv"></dl>
+        <p class="note">Geometric coverage = area searched / total area x 100. It is <b>not</b> probability of detection (POD). POD depends on sweep width, conditions and sensor, and POS = POC x POD.</p>
+      </section>
+
+      <!-- 8 SUBAREAS -->
+      <section class="panel" data-panel="subareas" hidden>
+        <h1>Search sub-areas</h1>
+        <div class="grid2">
+          <label>Rows<input data-g="subareas" name="rows" value="3"></label>
+          <label>Columns<input data-g="subareas" name="cols" value="3"></label>
+        </div>
+        <label>Layout
+          <select data-g="subareas" name="layout">
+            <option value="equal_prob" selected>Equal probability (balanced cells)</option>
+            <option value="aligned">Aligned to the ellipse axis</option>
+            <option value="north">North-up grid</option>
+          </select></label>
+        <p class="note" id="sub-layout-note"></p>
+        <p class="hint" id="sub-summary"></p>
+        <label>Assumed POD for cells marked searched (%)<input id="sub-pod" value="70" inputmode="decimal" aria-describedby="sub-post-note"></label>
+        <p class="note" id="sub-post-note" aria-live="polite"></p>
+        <table class="tbl" id="sub-tbl"><thead><tr><th>ID</th><th>km2</th><th title="Prior share of simulated tracks">Prior</th><th title="Bayesian posterior after the searches marked Done">Updated</th><th>Asset</th><th title="Probability of detection of the search of this cell (%)">POD %</th><th>Done</th></tr></thead><tbody></tbody></table>
+        <p class="hint">Probability shares are the model's illustrative share of simulated tracks, not validated probabilities. <b>Updated</b> = prior x (1 - POD) / P(not found): after a failed search the remaining cells become relatively more likely. PODs are your assumptions. On the map, amber depth shows the updated probability density.</p>
+      </section>
+
+      <!-- 9 REPORTS -->
+      <section class="panel" data-panel="reports" hidden>
+        <h1>Reports and export</h1>
+        <div class="row">
+          <button class="btn" id="btn-pdf">Download PDF search plan</button>
+          <button class="btn ghost" id="btn-geojson">Export GeoJSON</button>
+        </div>
+        <p class="hint">The PDF contains incident data, inputs, estimated position, area, coverage, pattern, sub-areas, a schematic map, the calculation log, and assumptions and limitations.</p>
+        <h2>Assumptions and limitations</h2>
+        <ul class="log" id="limits"></ul>
+      </section>
+    </div>
+    <div class="mapcol" id="mapwrap"><div id="map"></div></div>
+  </main>
+</div>
+{% if local_vendor %}
+<script src="{{ url_for('static', filename='vendor/leaflet/leaflet.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/leaflet-heat.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.min.js') }}"></script>
+{% else %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/leaflet.heat@0.2.0/dist/leaflet-heat.js" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" crossorigin="anonymous"></script>
+{% endif %}
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

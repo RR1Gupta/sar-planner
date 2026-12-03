@@ -1,0 +1,43 @@
+{
+  "incident": {
+    "incident_name": "DEMO-01 synthetic incident",
+    "aircraft_id": "VT-DEMO",
+    "lat": 17.0,
+    "lon": 70.5,
+    "speed": 250,
+    "speed_unit": "kt",
+    "heading": 250,
+    "elapsed": 40,
+    "time_unit": "min",
+    "altitude": 31000,
+    "alt_unit": "ft",
+    "flight_state": "cruise",
+    "wind_speed": 25,
+    "wind_dir": 300,
+    "pos_uncertainty": 5,
+    "dist_unit": "nm",
+    "heading_sigma_deg": 5,
+    "speed_sigma_pct": 5,
+    "turn_sigma_deg": 3,
+    "notes": "Synthetic scenario for demonstration only."
+  },
+  "region": {
+    "shape": "ellipse",
+    "confidence": "0.95",
+    "margin_km": "0"
+  },
+  "pattern": {
+    "type": "parallel",
+    "sweep_width_km": "2",
+    "spacing_km": "4",
+    "target": "all"
+  },
+  "coverage": {
+    "desired_pct": "75",
+    "already_km2": "0"
+  },
+  "subareas": {
+    "rows": "3",
+    "cols": "3"
+  }
+}
