@@ -3,7 +3,7 @@
 [![CI](https://github.com/<YOUR-USER>/sar-planner/actions/workflows/ci.yml/badge.svg)](https://github.com/<YOUR-USER>/sar-planner/actions)
 ![Python](https://img.shields.io/badge/python-3.10%2B-blue) ![License](https://img.shields.io/badge/license-MIT-green)
 
-**Live demo:** `<paste your Render URL after deploying>` &nbsp;|&nbsp; **Docs:** [requirements map](docs/REQUIREMENTS.md) · [worked example](docs/WORKED_EXAMPLE.md) · [methodology](docs/METHODOLOGY.md) · [API](docs/API.md) · [architecture](docs/ARCHITECTURE.md)
+**Live demo:** https://sar-planner.onrender.com/  &nbsp;|&nbsp; **Docs:** [requirements map](docs/REQUIREMENTS.md) · [worked example](docs/WORKED_EXAMPLE.md) · [methodology](docs/METHODOLOGY.md) · [API](docs/API.md) · [architecture](docs/ARCHITECTURE.md)
 
 ![Search area, contours, sub-areas and parallel-track route (engine render)](docs/screenshots/overview.png)
 
